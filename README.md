@@ -153,7 +153,7 @@ A revenue manager overrides the pricing system on some stay dates. A month later
 reason: **hit rate** (did the override beat the system rate?) and **displacement** (rooms the system rate would have
 sold that the override turned away, or the reverse). Neither is observed, because only one rate was on sale. The
 question came from a hotel revenue leader in a LinkedIn thread; this is a simulator study, not data from any hotel
-or pricing system.
+or pricing system. Demo video: [docs/overrides-demo.mp4](docs/overrides-demo.mp4) (47 s).
 
 **Approach** (`overrides.py`, spec and pass/fail rules committed before the first run: [docs/overrides-spec.md](docs/overrides-spec.md)):
 - A season is 4 simulated hotels x 180 stay dates on this repo's demand model. 12% of dates have a local event.
@@ -256,6 +256,7 @@ uv run python -m agent_observatory baselines && uv run python -m agent_observato
 uv run python -m agent_observatory demo     # the walk-through in the demo video
 uv run python -m agent_observatory overrides            # the override study, writes results/overrides.json
 uv run python -m agent_observatory overrides --check    # what CI runs: rerun it and compare
+uv run python -m agent_observatory demo --overrides     # the walk-through in its demo video
 uv run pytest && uv run ruff check .
 ```
 

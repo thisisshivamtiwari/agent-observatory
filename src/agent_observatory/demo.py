@@ -68,3 +68,72 @@ def main() -> int:
     bad_c, ok_c = bad["revenue_capture_mean"], accepted["revenue_capture_mean"]
     print(f"   {DIM}mean revenue capture alone would have passed it: {bad_c:.1%} vs {ok_c:.1%}{END}")
     return 0
+
+
+RULES = {
+    "H1": "the system's forecast overstates event raises",
+    "H2": "matched dates overstate event raises",
+    "H3": "the reforecast has the smallest error overall",
+    "H4": "the holdout interval covers the truth 90-99%",
+    "H5": "the reforecast's event hit rate is within 10 points",
+}
+
+
+def overrides_main(step: float = 0.6) -> int:
+    """Walk-through of the override study for its demo video. Reads results/overrides.json and the sample log."""
+    import csv
+
+    r = json.loads((ROOT / "results" / "overrides.json").read_text())
+    t, c = r["table"], r["config"]
+
+    def money(x: float) -> str:
+        return f"{x:+,.0f}"
+
+    print(f"{B}1. The override log{END} {DIM}(simulated hotel 1, one season){END}")
+    rows = list(csv.DictReader((ROOT / "data" / "override_log_sample.csv").open()))
+    picks = [next(x for x in rows if x["reason"] == k) for k in ("event", "pace")] + [
+        next(x for x in rows if x["held"] == "True")
+    ]
+    for x in picks:
+        held = f"  {CYN}held{END}" if x["held"] == "True" else ""
+        print(f"   {x['stay_date']}  {x['reason']:<5} system {x['system_rate']} -> wanted {x['wanted_rate']}"
+              f"  sold {x['rooms_sold']}/{x['rooms_left']}{held}")  # fmt: skip
+        pause(step)
+    print(f"   {DIM}{c['seasons']} seasons x {c['hotels']} hotels x {c['dates_per_hotel']} nights{END}")
+    print(f"   {DIM}same guests replayed at both rates: the truth is known{END}")
+    pause(2 * step)
+
+    e = t["event"]
+    print(f"\n{B}2. Raising the rate on events the system missed{END}")
+    pause(step)
+    print(f"   truth                {money(e['true_value'])} per season, {e['true_hit_rate']:.0%} beat the system")
+    print(f"   system's forecast    {RED}{money(e['rms_forecast']['value'])}{END}  overstated")
+    print(f"   matched dates        {RED}{money(e['matched_dates']['value'])}{END}  overstated")
+    print(f"   reforecast           {GRN}{money(e['reforecast']['value'])}{END}")
+    pause(2 * step)
+
+    p = t["pace"]
+    print(f"\n{B}3. Discounting when pickup looks slow{END}")
+    pause(step)
+    print(f"   truth                {money(p['true_value'])} per season, {p['true_hit_rate']:.0%} beat the system")
+    print(f"   {DIM}{p['sold_out_per_season']:.0f} of {p['n_per_season']:.0f} discounted nights sold out{END}")
+    for k, name in (("rms_forecast", "system's forecast"), ("matched_dates", "matched dates"), ("reforecast", "reforecast")):
+        flag = "  wrong sign" if (p[k]["value"] > 0) != (p["true_value"] > 0) else ""
+        print(f"   {name:<20} {RED}{money(p[k]['value'])}{END}  hit rate {p[k]['hit_rate']:.0%}{RED}{flag}{END}")
+        pause(step)
+    pause(step)
+
+    h = t["all"]["holdout"]
+    print(f"\n{B}4. Holdout: system rate kept on a random {c['holdout_share']:.0%}{END}")
+    pause(step)
+    print(f"   estimate {h['estimate']:+.1f} vs truth {h['true_effect']:+.1f} per unsold room")
+    print(f"   interval covers the truth in {h['coverage']:.0%} of seasons")
+    print(f"   {DIM}but +/- {h['ci_width'] / 2:.1f}: about {h['seasons_to_resolve']} seasons to tell the sign{END}")
+    print(f"   {DIM}cost {h['cost']:,.0f} per season{END}")
+    pause(2 * step)
+
+    print(f"\n{B}5. Rules fixed before the first run{END}")
+    for k, ok in r["hypotheses"].items():
+        print(f"   {GRN + 'holds' if ok else RED + 'fails'}{END}  {k[:2]} {RULES[k[:2]]}")
+        pause(step / 2)
+    return 0

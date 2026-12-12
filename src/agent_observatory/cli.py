@@ -92,7 +92,9 @@ def main(argv: list[str] | None = None) -> int:
     ov = sub.add_parser("overrides")
     ov.add_argument("--check", action="store_true")
     sub.add_parser("report")
-    sub.add_parser("demo")
+    dm = sub.add_parser("demo")
+    dm.add_argument("--overrides", action="store_true", help="the override study walk-through")
+    dm.add_argument("--pause", type=float, default=0.6)
     a = ap.parse_args(argv)
 
     if a.cmd == "scenarios":
@@ -123,8 +125,9 @@ def main(argv: list[str] | None = None) -> int:
         write_readme_tables()
     elif a.cmd == "demo":
         from .demo import main as demo
+        from .demo import overrides_main
 
-        return demo()
+        return overrides_main(a.pause) if a.overrides else demo()
     return 0
 
 
