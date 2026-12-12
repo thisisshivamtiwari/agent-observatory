@@ -184,7 +184,7 @@ Failure modes:
 Questions this adds:
 14. **Why not just compare each override with the system's forecast?** Because the forecast's error is correlated
     with the override decision. Missed events: the forecast is low, so raises look 45% better than they were.
-    Short pickup: the forecast is high, so discounts look 3x worse. The bias has a known sign per reason, which is
+    Short pickup: the forecast is high, so discounts look 3.3x worse. The bias has a known sign per reason, which is
     useful, but it is not a measurement.
 15. **What does a holdout cost, and is it worth it?** Here 6,659 per season: it held back 12,536 of event raises
     and stopped 5,877 of losing discounts and gut moves. Worth it only per reason, and only where you will change
