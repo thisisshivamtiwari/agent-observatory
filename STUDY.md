@@ -136,3 +136,64 @@ Questions this adds:
     needs an eval set big enough to confirm the drops you care about. That's why the warnings print the scenario
     count. For money-moving agents you could flip it to non-inferiority: fail unless the lower bound is above
     -tolerance. At n=30 that would block every change, which says the same thing: the set is too small.
+
+## 7. v3 (12 Dec 2026): measuring rate overrides
+
+The question (from a hotel revenue leader in a LinkedIn thread): after a month of overrides, how do you keep both
+hit rate (did the override beat the system?) and displacement (what the system rate would have sold)? Neither is
+observed. `overrides.py` builds a world where it is: the same booking requests are replayed at both rates (common
+random numbers via Poisson thinning), so the system rate's rooms and revenue on that night are exact. Spec and five
+pass/fail rules were committed before the first run (`docs/overrides-spec.md`, commit 26de22b). Numbers below are
+from `results/overrides.json`, 100 seasons of 4 hotels x 180 dates.
+
+Design choices:
+- **Overrides are not random, on purpose.** The manager raises rates on events the system missed (private
+  information) and cuts them when pickup looks short (a noisy signal of the system's forecast error). That
+  selection is what makes measurement hard in real life; a study with random overrides would make every method
+  look fine.
+- **Common random numbers, not two independent draws.** With independent draws per rate, the "truth" for one
+  night would itself be noisy, and hit rate would be partly a coin flip. Thinning one Poisson stream by price gives
+  a coupled pair: a higher rate can never sell more on the same requests (tested).
+- **Estimators limited to what a log holds.** No estimator sees the true demand. The matched-dates features and
+  the reforecast use only the system's forecast, the two rates, the reason and what sold.
+- **The holdout runs in a second copy of the season** with the same requests, so its cost is measured against the
+  copy where every wanted override was applied.
+
+Results:
+- Event raises: truth +63,913 per season, 99% hits. System's forecast +92,928, matched dates +81,612 (H1, H2
+  hold). Reforecast -24 off, because 32.8 of 34.2 sold out and the system rate would have sold out too.
+- Pace discounts: truth -20,309, 33% hits, 477 more rooms sold. Forecast -67,496 (4%), matched -53,853 (17%),
+  reforecast +16,790 (52%). The floor variant, added after the first run: -48,010 (8%). H3 fails.
+- Holdout: estimate +5.5 vs truth +5.0 per unsold room, interval covers 95% (H4 holds), width 39.4; about 16
+  seasons of data to tell the sign for all overrides, 21 for discounts, 1 for event raises. Cost 6,659 per season.
+- H5 holds: reforecast's event hit rate 99% vs true 99%.
+
+Failure modes:
+- **Censoring.** 56 of 78 discounts sold out. "It sold out" reads as success, but it hides how much the system
+  rate would have sold; the reforecast takes the smallest demand consistent with a sell-out and gets the sign of
+  the discounts' value wrong.
+- **The counterfactual inherits the forecast's error exactly where the override has information.** Overrides
+  happen where the manager thinks the system is wrong, which is where the system's forecast is the worst
+  counterfactual.
+- **Matching can't see private information.** The nearest ordinary nights look like the event night in every
+  logged feature except the one that matters.
+- **A post-hoc fix is not a fix.** The floor on sell-outs cut the reforecast's bias on all overrides from +42,423
+  to -26,525 by swinging the discounts the other way. It was added after seeing the data, so it stays outside the
+  rules and doesn't count as a result.
+
+Questions this adds:
+14. **Why not just compare each override with the system's forecast?** Because the forecast's error is correlated
+    with the override decision. Missed events: the forecast is low, so raises look 45% better than they were.
+    Short pickup: the forecast is high, so discounts look 3x worse. The bias has a known sign per reason, which is
+    useful, but it is not a measurement.
+15. **What does a holdout cost, and is it worth it?** Here 6,659 per season: it held back 12,536 of event raises
+    and stopped 5,877 of losing discounts and gut moves. Worth it only per reason, and only where you will change
+    behaviour on the answer; for event raises the first season settles it, for discounts it takes about 21.
+16. **How would you shrink the 16 seasons?** Pair the comparison (similar dates, one held, one not), use revenue per
+    unsold room against the system's forecast as a control variate, raise the hold share on the reason you doubt,
+    or pool across hotels. Each one trades bias risk or revenue for speed.
+17. **Why pre-register the rules for a simulator?** The simulator has knobs; without fixed rules it is easy to
+    tune them until the story looks clean. H3 failed and stays reported; the floor variant was labelled as post hoc.
+18. **What is displacement, precisely, here?** Rooms the system rate would have sold minus rooms sold at the
+    override, on the same requests. For a raise it is rooms turned away; for a discount it is negative (extra rooms
+    sold), and its value is not the room count but the revenue difference, which the rate change can flip.
