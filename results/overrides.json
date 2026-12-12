@@ -1,0 +1,223 @@
+{
+ "config": {
+  "seasons": 100,
+  "hotels": 4,
+  "dates_per_hotel": 180,
+  "event_share": 0.12,
+  "rms_forecast_sigma": 0.15,
+  "rms_knows_event_share": 0.5,
+  "event_raise": 1.25,
+  "pace_cut": 0.85,
+  "gut_move": 0.1,
+  "holdout_share": 0.2,
+  "k_match": 5,
+  "post_hoc_estimators": [
+   "reforecast_floor"
+  ]
+ },
+ "table": {
+  "event": {
+   "n_per_season": 34.22,
+   "sold_out_per_season": 32.81,
+   "true_value": 63912.55,
+   "true_hit_rate": 0.9921,
+   "true_displacement": 10.73,
+   "rms_forecast": {
+    "value": 92927.5637,
+    "value_bias": 29015.0137,
+    "value_mae": 29015.0137,
+    "share_seasons_overstated": 1.0,
+    "hit_rate": 0.9992,
+    "displacement": -207.6964
+   },
+   "matched_dates": {
+    "value": 81612.3435,
+    "value_bias": 17699.7935,
+    "value_mae": 17945.8292,
+    "share_seasons_overstated": 0.96,
+    "hit_rate": 0.9847,
+    "displacement": -110.4325
+   },
+   "reforecast": {
+    "value": 63888.5447,
+    "value_bias": -24.0053,
+    "value_mae": 98.6499,
+    "share_seasons_overstated": 0.89,
+    "hit_rate": 0.9913,
+    "displacement": 10.9392
+   },
+   "reforecast_floor": {
+    "value": 63888.5447,
+    "value_bias": -24.0053,
+    "value_mae": 98.6499,
+    "share_seasons_overstated": 0.89,
+    "hit_rate": 0.9913,
+    "displacement": 10.9392
+   },
+   "holdout": {
+    "estimate": 37.5181,
+    "true_effect": 37.0278,
+    "coverage": 0.94,
+    "ci_width": 63.039,
+    "seasons_to_resolve": 1,
+    "seasons_with_interval": 100,
+    "cost": 12535.75,
+    "n_held": 6.43
+   }
+  },
+  "pace": {
+   "n_per_season": 78.47,
+   "sold_out_per_season": 56.04,
+   "true_value": -20308.74,
+   "true_hit_rate": 0.3317,
+   "true_displacement": -477.0,
+   "rms_forecast": {
+    "value": -67496.24,
+    "value_bias": -47187.5,
+    "value_mae": 47187.5,
+    "share_seasons_overstated": 0.0,
+    "hit_rate": 0.04,
+    "displacement": -105.7308
+   },
+   "matched_dates": {
+    "value": -53852.5999,
+    "value_bias": -33543.8599,
+    "value_mae": 33569.1585,
+    "share_seasons_overstated": 0.01,
+    "hit_rate": 0.1712,
+    "displacement": -129.1913
+   },
+   "reforecast": {
+    "value": 16790.2453,
+    "value_bias": 37098.9853,
+    "value_mae": 37098.9853,
+    "share_seasons_overstated": 1.0,
+    "hit_rate": 0.5177,
+    "displacement": -719.8596
+   },
+   "reforecast_floor": {
+    "value": -48009.9538,
+    "value_bias": -27701.2138,
+    "value_mae": 27701.2138,
+    "share_seasons_overstated": 0.0,
+    "hit_rate": 0.0825,
+    "displacement": -277.1578
+   },
+   "holdout": {
+    "estimate": -4.6708,
+    "true_effect": -4.975,
+    "coverage": 0.96,
+    "ci_width": 45.4598,
+    "seasons_to_resolve": 21,
+    "seasons_with_interval": 100,
+    "cost": -3978.8,
+    "n_held": 15.49
+   }
+  },
+  "gut": {
+   "n_per_season": 24.59,
+   "sold_out_per_season": 11.22,
+   "true_value": -8818.15,
+   "true_hit_rate": 0.2721,
+   "true_displacement": 54.35,
+   "rms_forecast": {
+    "value": -8390.8573,
+    "value_bias": 427.2927,
+    "value_mae": 3134.5345,
+    "share_seasons_overstated": 0.59,
+    "hit_rate": 0.3054,
+    "displacement": 46.5662
+   },
+   "matched_dates": {
+    "value": -10025.7188,
+    "value_bias": -1207.5688,
+    "value_mae": 3902.5098,
+    "share_seasons_overstated": 0.39,
+    "hit_rate": 0.3397,
+    "displacement": 74.1285
+   },
+   "reforecast": {
+    "value": -3470.2811,
+    "value_bias": 5347.8689,
+    "value_mae": 5347.8689,
+    "share_seasons_overstated": 1.0,
+    "hit_rate": 0.3622,
+    "displacement": 17.2899
+   },
+   "reforecast_floor": {
+    "value": -7617.9548,
+    "value_bias": 1200.1952,
+    "value_mae": 1890.2877,
+    "share_seasons_overstated": 0.7,
+    "hit_rate": 0.1684,
+    "displacement": 45.1159
+   },
+   "holdout": {
+    "estimate": -10.1461,
+    "true_effect": -7.928,
+    "coverage": 0.8602,
+    "ci_width": 78.4559,
+    "seasons_to_resolve": 25,
+    "seasons_with_interval": 93,
+    "cost": -1898.23,
+    "n_held": 4.98
+   }
+  },
+  "all": {
+   "n_per_season": 137.28,
+   "sold_out_per_season": 100.07,
+   "true_value": 34785.66,
+   "true_hit_rate": 0.4864,
+   "true_displacement": -411.92,
+   "rms_forecast": {
+    "value": 17040.4664,
+    "value_bias": -17745.1936,
+    "value_mae": 19255.6653,
+    "share_seasons_overstated": 0.13,
+    "hit_rate": 0.3269,
+    "displacement": -266.8611
+   },
+   "matched_dates": {
+    "value": 17734.0247,
+    "value_bias": -17051.6353,
+    "value_mae": 19746.5173,
+    "share_seasons_overstated": 0.14,
+    "hit_rate": 0.4043,
+    "displacement": -165.4954
+   },
+   "reforecast": {
+    "value": 77208.5089,
+    "value_bias": 42422.8489,
+    "value_mae": 42422.8489,
+    "share_seasons_overstated": 1.0,
+    "hit_rate": 0.6082,
+    "displacement": -691.6305
+   },
+   "reforecast_floor": {
+    "value": 8260.6361,
+    "value_bias": -26525.0239,
+    "value_mae": 26525.0239,
+    "share_seasons_overstated": 0.0,
+    "hit_rate": 0.3251,
+    "displacement": -221.1027
+   },
+   "holdout": {
+    "estimate": 5.4572,
+    "true_effect": 5.0033,
+    "coverage": 0.95,
+    "ci_width": 39.4306,
+    "seasons_to_resolve": 16,
+    "seasons_with_interval": 100,
+    "cost": 6658.72,
+    "n_held": 26.9
+   }
+  }
+ },
+ "hypotheses": {
+  "H1_rms_forecast_overstates_event": true,
+  "H2_matched_dates_overstates_event": true,
+  "H3_reforecast_smallest_mae_all": false,
+  "H4_holdout_coverage_90_99": true,
+  "H5_reforecast_event_hit_rate_within_10pts": true
+ }
+}

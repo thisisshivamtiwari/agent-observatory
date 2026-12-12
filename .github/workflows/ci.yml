@@ -25,6 +25,8 @@ jobs:
         run: uv run pytest -q
       - name: Eval gate (replay)
         run: uv run python -m agent_observatory ci
+      - name: Override study reproduces results/overrides.json
+        run: uv run python -m agent_observatory overrides --check
       - name: Gate rejects the deliberately regressed prompt
         run: |
           if uv run python -m agent_observatory gate --candidate results/eval-v3-regressed.json; then

@@ -9,6 +9,8 @@ baselines                        score the non-LLM policies, write results/basel
 gate --candidate results/eval-v3-regressed.json
 ci                               what GitHub Actions runs: replay the active prompt, check it reproduces the
                                  committed result, then gate it against the accepted result
+overrides                        run the override study (docs/overrides-spec.md), write results/overrides.json
+overrides --check                rerun it and fail if the result differs from the committed file (CI)
 report                           regenerate the README results tables from results/*.json
 """
 
@@ -87,6 +89,8 @@ def main(argv: list[str] | None = None) -> int:
     gt.add_argument("--candidate", required=True)
     gt.add_argument("--baseline")
     sub.add_parser("ci")
+    ov = sub.add_parser("overrides")
+    ov.add_argument("--check", action="store_true")
     sub.add_parser("report")
     sub.add_parser("demo")
     a = ap.parse_args(argv)
@@ -109,6 +113,10 @@ def main(argv: list[str] | None = None) -> int:
         return 1 if fails else 0
     elif a.cmd == "ci":
         return cmd_ci()
+    elif a.cmd == "overrides":
+        from .overrides import main as overrides
+
+        return overrides(check=a.check)
     elif a.cmd == "report":
         from .report import write_readme_tables
 
