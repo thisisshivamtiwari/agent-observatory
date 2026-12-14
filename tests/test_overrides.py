@@ -52,3 +52,12 @@ def test_metrics_add_up():
 
 def test_run_is_deterministic():
     assert o.run(2) == o.run(2)
+
+
+def test_holdout_displacement_matches_its_definition():
+    s = o.simulate(3)
+    d = o.holdout_metrics(s)["pace"]["disp"]
+    sel = s.reason == "pace"
+    held, applied = (s.sold_sys / s.rooms_left)[sel & s.held], (s.sold_want / s.rooms_left)[sel & ~s.held]
+    assert abs(d["estimate"] - (held.mean() - applied.mean())) < 1e-12
+    assert d["ci95"][0] < d["estimate"] < d["ci95"][1] and d["estimate"] < 0  # discounts sell more rooms

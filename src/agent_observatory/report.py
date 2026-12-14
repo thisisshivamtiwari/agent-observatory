@@ -244,6 +244,20 @@ def override_tables() -> str:
             f"| {k} | {h['n_held']:.1f} | {h['estimate']:+.1f} | {h['true_effect']:+.1f} | {h['coverage']:.0%} "
             f"({h['seasons_with_interval']} seasons) | {h['ci_width']:.1f} | {h['seasons_to_resolve']} | {h['cost']:+,.0f} |"
         )
+    out += [
+        "",
+        "**Displacement from the same holdout** (rooms sold per 100 unsold rooms, held minus applied; negative = the "
+        "override sold more; Welch 95% interval; added 14 Dec)",
+        "",
+        "| Reason | Estimate | Truth | Interval covers truth | Interval width | Seasons of data to tell the sign |",
+        "|---|---|---|---|---|---|",
+    ]
+    for k in reasons:
+        d = tab[k]["holdout_displacement"]
+        out.append(
+            f"| {k} | {100 * d['estimate']:+.1f} | {100 * d['true']:+.1f} | {d['coverage']:.0%} ({d['seasons_with_interval']} "
+            f"seasons) | {100 * d['ci_width']:.1f} | {d['seasons_to_resolve']} |"
+        )
     out += ["", "**Pass/fail rules, fixed before the first run** ([spec](docs/overrides-spec.md))", ""]
     out += ["| Rule | Result |", "|---|---|"]
     out += [f"| {k} | {'holds' if v else 'fails'} |" for k, v in r["hypotheses"].items()]

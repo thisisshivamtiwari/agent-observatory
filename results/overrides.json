@@ -63,6 +63,15 @@
     "seasons_with_interval": 100,
     "cost": 12535.75,
     "n_held": 6.43
+   },
+   "holdout_displacement": {
+    "unit": "rooms sold per unsold room, held minus applied",
+    "estimate": 0.0048,
+    "true": 0.0049,
+    "coverage": 0.95,
+    "ci_width": 0.0184,
+    "seasons_to_resolve": 4,
+    "seasons_with_interval": 100
    }
   },
   "pace": {
@@ -112,6 +121,15 @@
     "seasons_with_interval": 100,
     "cost": -3978.8,
     "n_held": 15.49
+   },
+   "holdout_displacement": {
+    "unit": "rooms sold per unsold room, held minus applied",
+    "estimate": -0.1038,
+    "true": -0.1037,
+    "coverage": 0.96,
+    "ci_width": 0.1609,
+    "seasons_to_resolve": 1,
+    "seasons_with_interval": 100
    }
   },
   "gut": {
@@ -161,6 +179,15 @@
     "seasons_with_interval": 93,
     "cost": -1898.23,
     "n_held": 4.98
+   },
+   "holdout_displacement": {
+    "unit": "rooms sold per unsold room, held minus applied",
+    "estimate": 0.058,
+    "true": 0.0492,
+    "coverage": 0.9032,
+    "ci_width": 0.2789,
+    "seasons_to_resolve": 9,
+    "seasons_with_interval": 93
    }
   },
   "all": {
@@ -210,6 +237,15 @@
     "seasons_with_interval": 100,
     "cost": 6658.72,
     "n_held": 26.9
+   },
+   "holdout_displacement": {
+    "unit": "rooms sold per unsold room, held minus applied",
+    "estimate": -0.0496,
+    "true": -0.0496,
+    "coverage": 0.92,
+    "ci_width": 0.1188,
+    "seasons_to_resolve": 2,
+    "seasons_with_interval": 100
    }
   }
  },

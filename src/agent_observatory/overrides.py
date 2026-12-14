@@ -207,10 +207,13 @@ def season_metrics(s: Season) -> dict:
 
 def holdout_metrics(s: Season) -> dict:
     """The same season with 20% of wanted overrides held at the system rate: the effect per unsold room, applied
-    minus held, against the true average effect over every wanted override; and what the holdout cost."""
+    minus held, against the true average effect over every wanted override; and what the holdout cost.
+    Added 14 Dec 2026: displacement from the same holdout, as rooms sold per unsold room, held minus applied (the
+    sign of the displacement table: negative = the override sold more)."""
     rev_sys_room = s.sys_price * s.sold_sys / s.rooms_left
     rev_want_room = s.want_price * s.sold_want / s.rooms_left
     true_room = rev_want_room - rev_sys_room
+    occ_sys, occ_want = s.sold_sys / s.rooms_left, s.sold_want / s.rooms_left
     true_value = s.want_price * s.sold_want - s.sys_price * s.sold_sys
     out = {}
     for r in (*REASONS, "all"):
@@ -222,6 +225,11 @@ def holdout_metrics(s: Season) -> dict:
             d, se = a.mean() - b.mean(), math.sqrt(a.var(ddof=1) / a.size + b.var(ddof=1) / b.size)
             row |= {"estimate": float(d), "ci95": [float(d - 1.96 * se), float(d + 1.96 * se)]}
             row["covers"] = bool(row["ci95"][0] <= row["true_effect"] <= row["ci95"][1])
+            x, y = occ_sys[sel & s.held], occ_want[sel & ~s.held]
+            dd, dse = x.mean() - y.mean(), math.sqrt(x.var(ddof=1) / x.size + y.var(ddof=1) / y.size)
+            row["disp"] = {"true": float((occ_sys - occ_want)[sel].mean()), "estimate": float(dd),
+                           "ci95": [float(dd - 1.96 * dse), float(dd + 1.96 * dse)]}  # fmt: skip
+            row["disp"]["covers"] = bool(row["disp"]["ci95"][0] <= row["disp"]["true"] <= row["disp"]["ci95"][1])
         out[r] = row
     return out
 
@@ -281,6 +289,17 @@ def summarise(seasons: list[dict], holdouts: list[dict]) -> dict:
             "seasons_with_interval": sum("ci95" in x for x in h),
             "cost": mean([x["cost"] for x in h]),
             "n_held": mean([x["n_held"] for x in h]),
+        }
+        dh = [x["disp"] for x in h if "disp" in x]
+        d_width, d_true = mean([x["ci95"][1] - x["ci95"][0] for x in dh]), mean([x["true"] for x in dh])
+        t["holdout_displacement"] = {
+            "unit": "rooms sold per unsold room, held minus applied",
+            "estimate": mean([x["estimate"] for x in dh]),
+            "true": d_true,
+            "coverage": mean([x["covers"] for x in dh]),
+            "ci_width": d_width,
+            "seasons_to_resolve": math.ceil((d_width / 2 / abs(d_true)) ** 2) if d_width and d_true else None,
+            "seasons_with_interval": len(dh),
         }
         table[r] = t
     ev, al = table["event"], table["all"]

@@ -209,6 +209,15 @@ or pricing system. Demo video: [docs/overrides-demo.mp4](docs/overrides-demo.mp4
 | gut | 5.0 | -10.1 | -7.9 | 86% (93 seasons) | 78.5 | 25 | -1,898 |
 | all | 26.9 | +5.5 | +5.0 | 95% (100 seasons) | 39.4 | 16 | +6,659 |
 
+**Displacement from the same holdout** (rooms sold per 100 unsold rooms, held minus applied; negative = the override sold more; Welch 95% interval; added 14 Dec)
+
+| Reason | Estimate | Truth | Interval covers truth | Interval width | Seasons of data to tell the sign |
+|---|---|---|---|---|---|
+| event | +0.5 | +0.5 | 95% (100 seasons) | 1.8 | 4 |
+| pace | -10.4 | -10.4 | 96% (100 seasons) | 16.1 | 1 |
+| gut | +5.8 | +4.9 | 90% (93 seasons) | 27.9 | 9 |
+| all | -5.0 | -5.0 | 92% (100 seasons) | 11.9 | 2 |
+
 **Pass/fail rules, fixed before the first run** ([spec](docs/overrides-spec.md))
 
 | Rule | Result |
@@ -238,6 +247,11 @@ What the numbers say:
   takes about 16 seasons of this size to tell whether the overrides help at all, and 21 for the discounts alone;
   the event raises are clear in one season. It cost 6,659 per season (12,536 of event raises held back, partly
   offset by discounts and gut moves it stopped).
+- **Rooms show up long before money does (added 14 Dec).** The same holdout read as displacement tells the sign
+  much sooner. The pace discounts sold 10.4 more rooms per 100 unsold (interval 16.1 wide), clear in one season,
+  where their revenue effect needs about 21. All overrides together need about 2 seasons for rooms, against 16 for
+  revenue. The event raises barely move rooms (+0.5 per 100, width 1.8), because those nights fill either way. So a
+  holdout answers "did the discount buy rooms?" within a season, and "did it pay?" only after years at this size.
 - For the question as asked: log the system rate, the wanted rate, the reason, the system's forecast at its own
   rate, rooms sold and revenue for every override, plus a held flag. Read hit rate and displacement from the
   system's forecast as biased in a known direction per reason, and use a small random holdout, per reason, for the
