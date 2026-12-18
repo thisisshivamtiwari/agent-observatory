@@ -30,7 +30,8 @@ every version on the same scenarios against a known optimum, and block changes i
   responses; CI replays them. That makes the gate deterministic, free and runnable on a Linux runner with no GPU.
   Changing the prompt changes the hash, so CI fails with a cassette miss until someone runs the evals and commits
   new results. A prompt can't merge unevaluated.
-- **Gate relative to an accepted baseline, not absolute thresholds.** `evals/gate.yaml`: pass rate may not drop
+- **Gate relative to an accepted baseline, not absolute thresholds.** (This was the first gate; section 6 replaced
+  the fixed 5-point rule with a paired interval.) `evals/gate.yaml`: pass rate may not drop
   more than 5 points, capture no more than 2 points, and p95 latency and cost may not grow more than 50%. It also
   checks that the replay reproduces the committed result exactly.
 - **Guardrails in code, switched on per version.** A final price outside the allowed range, or one that wasn't
@@ -52,7 +53,8 @@ Baselines: keep the current price 67.0%, match the competitor median 80.9%, 5% u
 The three findings to talk about:
 1. **One metric would have let a regression through.** v3-regressed has *higher* mean capture than v2 (73.9% vs
    72.1%), because undercutting happens to work on the many price-sensitive scenarios. It fails the gate on pass
-   rate: it never uses the forecast and gets no scenario to 95%.
+   rate: it never calls the forecast tool, so it fails that check on all 30 scenarios. (Corrected 18 Dec 2026: an
+   earlier version said it "gets no scenario to 95%". It gets 8 of 30 to 95% capture, the same as v2.)
 2. **Guardrails made outputs valid but cost more than they gained on a small model.** Every published price was
    valid, but the 1.5B model kept getting blocked and retrying. Tokens went up 1.7 to 2.2 times and p95 latency 2.6
    to 3.2 times, the pass rate fell, and some decisions ran out of steps.
@@ -71,6 +73,15 @@ The three findings to talk about:
 
 Limits to be upfront about: one stay date per decision, an exact forecast (so this tests decisions, not
 forecasting), one small model, 30 scenarios (a few points' difference is noise), an assumed per-token price for cost.
+
+### Corrections (18 Dec 2026)
+- v3-regressed: see finding 1. The gate caught a skipped step (no forecast call), not worse prices.
+- v4 changes two things, not one: besides the worked example and guardrails, its procedure starts the candidate prices
+  from the competitor median instead of the current price (`prompts/v4.yaml`, step 2). So v4 against v2 does not
+  isolate the effect of guardrails.
+- `forecast_demand` returns `expected_revenue` from the same demand formula that scores the answers
+  (`tools.py` and `evals.py` both call `simulator.expected_revenue`). A short loop over prices finds the oracle price,
+  so this task does not need an LLM; it tests whether the agent follows a procedure, not whether it can forecast.
 
 ## 5. Ten interview questions
 1. **Why a simulator and not real data?** Real data has no ground truth for the optimal price, so you can't score
